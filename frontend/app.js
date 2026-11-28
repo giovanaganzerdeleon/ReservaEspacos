@@ -29,27 +29,23 @@ let itemAvailability = [];
 let itemBookings = [];
 let isSignupMode = false;
 
+const API_BASE_URL = "http://localhost:8080";
+
 async function request(url, options = {}) {
-    let response;
-    try {
-        response = await fetch(url, {
-            ...options,
-            credentials: "same-origin",
-            headers: {
-                ...(options.body ? { "Content-Type": "application/json" } : {}),
-                ...options.headers
-            }
-        });
-    } catch (error) {
-        if (error instanceof TypeError) {
-            throw new Error("Não foi possível conectar à API. Inicie o back-end e abra http://127.0.0.1:8080; a branch do GitHub não hospeda o servidor.");
+    const response = await fetch(`${API_BASE_URL}${url}`, {
+        ...options,
+        credentials: "include",
+        headers: {
+            ...(options.body ? { "Content-Type": "application/json" } : {}),
+            ...options.headers
         }
-        throw error;
-    }
+    });
 
     if (!response.ok) {
         const body = await response.json().catch(() => ({}));
-        const error = new Error(body.detail || body.error || "Não foi possível concluir a operação.");
+        const error = new Error(
+            body.detail || body.error || "Não foi possível concluir a operação."
+        );
         error.status = response.status;
         throw error;
     }

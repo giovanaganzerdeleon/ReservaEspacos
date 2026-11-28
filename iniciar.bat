@@ -1,33 +1,43 @@
 @echo off
-setlocal
-title ReservaCampus - Back-end
+title Sistema de Reservas
+color 0A
 
-pushd "%~dp0backend"
-if errorlevel 1 (
-    echo Nao foi possivel acessar a pasta backend do projeto.
-    pause
-    exit /b 1
-)
-
-if not exist "mvnw.cmd" (
-    echo O Maven Wrapper nao foi encontrado em backend.
-    popd
-    pause
-    exit /b 1
-)
-
-echo Iniciando o ReservaCampus...
-echo Mantenha esta janela aberta enquanto estiver usando a aplicacao.
-echo Aguarde a mensagem "ReservaCampus esta pronto" antes de abrir o navegador.
+echo ==========================================
+echo       SISTEMA DE RESERVAS
+echo ==========================================
 echo.
-call mvnw.cmd spring-boot:run
-set "APP_EXIT_CODE=%ERRORLEVEL%"
 
-popd
-if not "%APP_EXIT_CODE%"=="0" (
-    echo.
-    echo A aplicacao foi encerrada com erro. Copie a mensagem acima para diagnostico.
-    pause
-)
+set "ROOT=%~dp0"
+set "BACKEND=%ROOT%backend"
+set "FRONTEND=%ROOT%frontend"
 
-exit /b %APP_EXIT_CODE%
+:: INICIAR BACKEND
+echo [1/2] Iniciando Backend Spring Boot...
+
+start "BACKEND - SPRING BOOT" cmd /k "cd /d "%BACKEND%" && if exist mvnw.cmd (call mvnw.cmd spring-boot:run) else (mvn spring-boot:run)"
+
+:: Aguarda o backend inicializar
+echo Aguardando inicializacao do backend...
+timeout /t 15 /nobreak >nul
+
+:: INICIAR FRONTEND
+echo [2/2] Iniciando Frontend...
+
+start "FRONTEND" cmd /k "cd /d "%FRONTEND%" && python -m http.server 5500"
+
+:: Aguarda o frontend
+timeout /t 3 /nobreak >nul
+
+:: ABRIR NAVEGADOR
+start http://localhost:5500
+
+echo.
+echo ==========================================
+echo   BACKEND E FRONTEND INICIADOS!
+echo ==========================================
+echo.
+echo Backend: http://localhost:8080
+echo Frontend: http://localhost:5500
+echo.
+
+pause
